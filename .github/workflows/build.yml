@@ -11,7 +11,7 @@ jobs:
           java-version: 21
       - uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: current
+          gradle-version: 9.2.1
       - name: Giai nen
         run: |
           mkdir work
@@ -27,7 +27,16 @@ jobs:
         run: |
           d=$(dirname "$(find work -name settings.gradle | head -n1)")
           cd "$d"
-          gradle build
+          cat > gradle.properties <<'EOF'
+          org.gradle.jvmargs=-Xmx2G
+          minecraft_version=1.21.11
+          yarn_mappings=1.21.11+build.4
+          loader_version=0.18.4
+          loom_version=1.14-SNAPSHOT
+          fabric_version=0.141.1+1.21.11
+          mod_version=0.1.0
+          EOF
+          gradle build --stacktrace
           mkdir -p "$GITHUB_WORKSPACE/out"
           cp build/libs/*.jar "$GITHUB_WORKSPACE/out/"
       - uses: actions/upload-artifact@v4
