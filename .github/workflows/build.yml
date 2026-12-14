@@ -1,0 +1,36 @@
+name: build
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: current
+      - name: Giai nen
+        run: |
+          mkdir work
+          cp *.zip work/
+          cd work
+          for i in 1 2; do
+            for z in $(find . -name '*.zip'); do
+              unzip -oq "$z" -d "$(dirname "$z")"
+              rm "$z"
+            done
+          done
+      - name: Build
+        run: |
+          d=$(dirname "$(find work -name settings.gradle | head -n1)")
+          cd "$d"
+          gradle build
+          mkdir -p "$GITHUB_WORKSPACE/out"
+          cp build/libs/*.jar "$GITHUB_WORKSPACE/out/"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hungle-client
+          path: out/*.jar
